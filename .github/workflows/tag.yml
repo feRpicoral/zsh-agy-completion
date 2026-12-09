@@ -1,0 +1,38 @@
+name: Tag version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-version
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tag Antigravity CLI version
+        run: |
+          set -euo pipefail
+
+          version="$(tr -d '[:space:]' < agy-version)"
+          tag="v$version"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "Tag $tag already exists; nothing to do."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" HEAD -m "Antigravity CLI $version"
+          git push origin "refs/tags/$tag"
+          echo "Created and pushed tag $tag on $(git rev-parse --short HEAD)."

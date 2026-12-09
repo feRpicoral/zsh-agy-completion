@@ -9,6 +9,9 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: update-completions
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -38,7 +41,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "version=$(cat agy-version)" >> "$GITHUB_OUTPUT"
+            echo "version=$(tr -d '[:space:]' < agy-version)" >> "$GITHUB_OUTPUT"
           fi
 
       # Pull requests opened with GITHUB_TOKEN do not trigger other workflows, so the tests
@@ -47,12 +50,14 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         run: ./scripts/test.zsh
 
-      - name: Open pull request
+      - name: Open, merge, and tag pull request
         if: steps.changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.changes.outputs.version }}
         run: |
+          set -euo pipefail
+
           branch="update/agy-$VERSION"
           if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
             echo "A pull request branch for agy $VERSION already exists"
@@ -66,6 +71,33 @@ jobs:
           git commit -m "feat: update completions for agy $VERSION"
           git push origin "$branch"
 
-          gh pr create \
+          pr_url="$(gh pr create \
+            --base main \
+            --head "$branch" \
             --title "feat: update completions for agy $VERSION" \
-            --body "Regenerated \`_agy\` from the help output of agy $VERSION."
+            --body "Regenerated \`_agy\` from the help output of agy $VERSION.")"
+
+          for _ in 1 2 3 4 5; do
+            if gh pr merge "$pr_url" --merge --delete-branch; then
+              break
+            fi
+            sleep 5
+          done
+
+          merge_sha="$(gh pr view "$pr_url" --json mergeCommit --jq '.mergeCommit.oid')"
+          if [[ -z "$merge_sha" ]]; then
+            echo "Pull request $pr_url was not merged" >&2
+            exit 1
+          fi
+
+          # Merges performed with GITHUB_TOKEN do not trigger tag.yml, so tag here as well.
+          tag="v$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "Tag $tag already exists"
+            exit 0
+          fi
+
+          git fetch --no-tags --depth=1 origin "$merge_sha"
+          git tag -a "$tag" "$merge_sha" -m "Antigravity CLI $VERSION"
+          git push origin "refs/tags/$tag"
+          echo "Created and pushed tag $tag on $merge_sha"
