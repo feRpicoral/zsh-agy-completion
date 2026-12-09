@@ -1,15 +1,17 @@
 #compdef agy
 
-# Generated from the help output of Antigravity CLI 1.2.14.
+# Generated from the help output of Antigravity CLI 1.5.27.
 
 _agy_node() {
   subs=() alias_pairs=() opts=() args=()
   case $1 in
     '')
       subs=(
+        'acp:Start the Agent Client Protocol (ACP) stdio server'
         'agent:List available agents'
         'agents:List available agents'
         'changelog:Show changelog and release notes'
+        'conversations:Manage saved conversations (list, clean, compact)'
         'help:Show help for subcommands'
         'install:Configure environment paths and shell settings'
         'mcp:Manage MCP servers (add, remove, list, enable, disable)'
@@ -17,22 +19,23 @@ _agy_node() {
         'models:List available models'
         'plugin:Manage plugins (install, uninstall, list, enable, disable)'
         'plugins:Manage plugins (install, uninstall, list, enable, disable)'
-        'remote-control:Manage the remote-control background daemon (start, status, stop)'
+        'remote-control:Connect this machine to web/mobile Remote Control (start, status, stop)'
         'update:Update CLI'
+        'usage:Show account quota usage'
       )
       alias_pairs=(agents agent plugins plugin)
       opts=(
         '*--add-dir=[Add a directory to the workspace (repeatable)]:add-dir:_files -/'
         '--agent=[Agent for the current CLI session]:agent: '
         '(-c --continue)'{-c,--continue}'[Continue the most recent conversation]'
-        '--conversation=[Resume a previous conversation by ID]:conversation: '
+        '(-r --conversation)'{-r=,--conversation=}'[Resume a previous conversation by ID]:conversation: '
         '--dangerously-skip-permissions[Auto-approve all tool permission requests without prompting]'
         '--disable-slash-commands[Disable slash command and skill expansion in print mode]'
-        '--effort=[Reasoning effort for the current CLI session (low|medium|high|max)]:effort:(low medium high max)'
+        '--effort=[Reasoning effort for the current CLI session (none|low|medium|high|xhigh|max)]:effort:(none low medium high xhigh max)'
         '--input-format=[Input format for print mode (text, stream-json).]:input-format:(text stream-json)'
         '--json-schema=[Optional JSON schema string or path to a schema file to enforce structured output (for stream-json, only applicable to...]:json-schema:_files'
         '--log-file=[Override CLI log file path]:log-file:_files'
-        '--mode=[Set the agent execution mode for this session (accept-edits, plan)]:mode:(accept-edits plan)'
+        '--mode=[Set the agent execution mode for this session (accept-edits, auto, plan)]:mode:(accept-edits auto plan)'
         '--model=[Model for the current CLI session]:model: '
         '--new-project[Create a new project for this session]'
         '--output-format=[Output format for print mode (text, json, stream-json) (default text)]:output-format:(text json stream-json)'
@@ -41,12 +44,45 @@ _agy_node() {
         '--project=[Project ID or project name for the current CLI session]:project: '
         '--prompt=[Alias for --print]:prompt: '
         '(-i --prompt-interactive)'{-i=,--prompt-interactive=}'[Run an initial prompt interactively and continue the session]:prompt-interactive: '
+        '--remote-agent[Run this session'\''s conversations using remote agents; --project then names a remote project by ID or name, otherwise...]'
         '--remote-control[Create a remote connection for the CLI session on start up]'
+        '--resume=[Alias for --conversation]:resume: '
         '--sandbox[Run in a sandbox with terminal restrictions enabled]'
+        '--settings=[Settings for this session only, never saved: a JSON object of settings.json keys, inline or as a file path]:settings:_files'
         '(-h --help)'{-h,--help}'[Show help]'
         '--version[Show the CLI version]'
       )
       args=(': :->command')
+      ;;
+    'acp')
+      opts=(
+        '*--add-dir=[Add a directory to the workspace (repeatable)]:add-dir:_files -/'
+        '--agent[Agent for the ACP session]'
+        '--app-data-dir=[Path where application data is stored (default antigravity-cli)]:app-data-dir: '
+        '--app_data_dir=[Path where application data is stored (default antigravity-cli)]:app_data_dir: '
+        '--cli_dir_name[Subdirectory under app_data_dir for CLI settings and logs]'
+        '--cli_log_file=[Override ACP log file path]:cli_log_file:_files'
+        '--cloud_code_endpoint=[CCPA API URL (default https://daily-cloudcode-pa.googleapis.com)]:cloud_code_endpoint: '
+        '--dangerously-skip-permissions[Auto-approve all tool permission requests]'
+        '--disable-telemetry[If true, disable telemetry]'
+        '--disable_telemetry[If true, disable telemetry]'
+        '--gemini-dir=[Path where Gemini files are stored (default .gemini)]:gemini-dir: '
+        '--gemini_dir=[Path where Gemini files are stored (default .gemini)]:gemini_dir: '
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--ide-mcp-port=[Port for host IDE tools MCP server (requires '\''nc'\'' in $PATH) (default 0)]:ide-mcp-port: '
+        '--ide_mcp_port=[Port for host IDE tools MCP server (requires '\''nc'\'' in $PATH) (default 0)]:ide_mcp_port: '
+        '--include-default-customizations[Include default customizations (default true)]'
+        '--is_google3_workspace[Whether running in Google environment]'
+        '--is_google_internal[Deprecated: use is_google3_workspace]'
+        '--log-file=[Override ACP log file path]:log-file:_files'
+        '--login[Log in with Google interactively, then exit (ACP terminal auth)]'
+        '--override_user_agent_name[Override user agent name for HTTP requests]'
+        '--process-per-session[Serve each session from an isolated worker process]'
+        '--sandbox[Run in a sandbox with terminal restrictions enabled]'
+        '--stdio[Use stdio JSON-RPC transport (default)]'
+        '--use_stubby_auth[Use LOAS auth]'
+        '--worker[Serve a single session for an ACP front process (internal)]'
+      )
       ;;
     'agent')
       opts=(
@@ -57,6 +93,42 @@ _agy_node() {
       opts=(
         '(-h --help)'{-h,--help}'[Show help]'
       )
+      ;;
+    'conversations')
+      subs=(
+        'list:List saved conversations and disk usage'
+        'clean:Delete old or specific saved conversations'
+        'compact:Shrink idle conversations, keeping the originals as backups'
+      )
+      args=(': :->command')
+      ;;
+    'conversations list')
+      opts=(
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--limit=[Maximum conversations to show (0 for all) (default 20)]:limit: '
+        '--sort=[Sort order: size or age (default size)]:sort: '
+      )
+      ;;
+    'conversations clean')
+      opts=(
+        '--dry-run[Preview matched conversations without modifying disk]'
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--keep-recent=[Always keep the N most recently modified conversations (default 0)]:keep-recent: '
+        '--min-size[Match conversations at least this size (e.g. 50MB, 1GB)]'
+        '--older-than[Match conversations older than duration (e.g. 30d, 2w, 24h)]'
+        '(-y --yes)'{-y,--yes}'[Skip confirmation prompt]'
+      )
+      args=('*:id: ')
+      ;;
+    'conversations compact')
+      opts=(
+        '--delete-backups[Delete pre-compact backups (all, or only the given IDs)]'
+        '--dry-run[Preview matched conversations without modifying disk]'
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--undo[Restore the given conversations from their pre-compact backups]'
+        '(-y --yes)'{-y,--yes}'[Skip confirmation prompt]'
+      )
+      args=('*:id: ')
       ;;
     'install')
       opts=(
@@ -121,17 +193,22 @@ _agy_node() {
       ;;
     'plugin')
       subs=(
-        'list:List imported plugins'
+        'list:List installed plugins'
         'import:Import plugins from gemini or claude'
-        'install:Install a plugin (supports plugin@marketplace)'
+        'install:Install a plugin (supports plugin[@marketplace])'
         'uninstall:Uninstall a plugin'
         'enable:Enable a plugin'
         'disable:Disable a plugin'
-        'validate:Validate a plugin'
+        'validate:Check a plugin'\''s manifest and files: a directory, a .zip, a URL, or the plugins of a marketplace.json'
         'link:Generate link to a marketplace'
         'help:Show this help'
       )
       args=(': :->command')
+      ;;
+    'plugin list')
+      opts=(
+        '--json'
+      )
       ;;
     'plugin import')
       args=('::source: ')
@@ -149,7 +226,12 @@ _agy_node() {
       args=(':name: ')
       ;;
     'plugin validate')
-      args=('::path:_files')
+      opts=(
+        '--strict[Also fail on warnings]'
+        '--json[Print the report as JSON]'
+        '(-h --help)'{-h,--help}'[Show this help]'
+      )
+      args=('::target:_files')
       ;;
     'plugin link')
       args=(':mp: ' ':target: ')
@@ -177,6 +259,13 @@ _agy_node() {
     'remote-control stop')
       opts=(
         '(-h --help)'{-h,--help}'[Show help]'
+      )
+      ;;
+    'usage')
+      opts=(
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--json[Shorthand for --output-format json]'
+        '--output-format=[Output format (text, json, stream-json)]:output-format:(text json stream-json)'
       )
       ;;
   esac
