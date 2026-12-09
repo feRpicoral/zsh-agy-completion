@@ -111,6 +111,7 @@ never_offers 'agy mcp add --' --model
 offers_only 'agy --add-dir ' app
 offers 'agy --json-schema ' app schema.json
 offers 'agy plugin validate ' app schema.json
+offers 'agy plugin validate --' --strict --json
 offers 'agy --effort ' low high
 offers 'agy --output-format ' json stream-json
 offers 'agy mcp add --type ' stdio http

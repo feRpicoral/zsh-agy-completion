@@ -37,7 +37,8 @@ function summarize(text) {
 }
 
 // Help is laid out as unindented "Header:" lines, each followed by entries indented two spaces
-// with the description separated from the name by at least two more.
+// with the description separated from the name by at least two more (and optional continuation
+// lines indented further).
 function parseSections(text) {
   const sections = new Map();
   let entries;
@@ -48,9 +49,19 @@ function parseSections(text) {
       sections.set(header[1], entries);
       continue;
     }
+    if (!line.trim()) {
+      entries = undefined;
+      continue;
+    }
     const entry = line.match(/^ {2}(\S(?:.*?\S)?)(?: {2,}(\S.*))?$/);
     if (entry && entries) {
       entries.push({ head: entry[1], description: entry[2] ?? '' });
+      continue;
+    }
+    const continuation = line.match(/^ {4,}(\S.*)$/);
+    if (continuation && entries?.length) {
+      const prev = entries.at(-1);
+      prev.description = prev.description ? `${prev.description} ${continuation[1]}` : continuation[1];
     }
   }
   return sections;
@@ -94,13 +105,14 @@ function optionsFrom(entries) {
   const options = [];
   const shortEntries = [];
   for (const { head, description } of entries) {
-    if (!head.startsWith('--')) {
+    const flags = head.split(/,\s*/);
+    if (!flags.some(flag => flag.startsWith('--'))) {
       shortEntries.push({ head, description });
       continue;
     }
     const choices = choicesIn(description);
     options.push({
-      flags: [head],
+      flags,
       description,
       choices,
       takesValue: describesValue(description, choices),
@@ -152,22 +164,44 @@ function probeTakesValue(flag) {
   return null;
 }
 
-function argumentsFrom(placeholders) {
+function argumentAction(name, description = '') {
+  if (name === 'path' || /\bfile\b/i.test(description)) {
+    return '_files';
+  }
+  if (/\bdirectory\b/i.test(description)) {
+    return '_files -/';
+  }
+  return ' ';
+}
+
+function argumentsFrom(placeholders, argDescriptions = new Map()) {
   return placeholders.map(placeholder => {
     const name = placeholder.replace(/^[<[]|[>\]]$/g, '').replace(/\.\.\.$/, '');
     return {
       name,
       required: placeholder.startsWith('<'),
       multiple: placeholder.includes('...'),
-      action: name === 'path' ? '_files' : ' ',
+      action: argumentAction(name, argDescriptions.get(name)),
     };
   });
 }
 
 function placeholdersIn(text) {
   return (text.match(/<[^>]+>|\[[^\]]+\]/g) ?? []).filter(
-    placeholder => !/^(\[flags\]|\[args\]|\[arguments\]|<subcommand>|<command>)$/.test(placeholder)
+    placeholder =>
+      !/^(\[flags\]|\[args\]|\[arguments\]|<subcommand>|<command>)$/.test(placeholder) &&
+      !/^\[--?[\w-]+\]$/.test(placeholder)
   );
+}
+
+function inlineOptionsIn(text) {
+  return [...text.matchAll(/\[(--?[\w-]+)\]/g)].map(([, flag]) => ({
+    flags: [flag],
+    description: '',
+    choices: null,
+    takesValue: false,
+    repeatable: false,
+  }));
 }
 
 function commandFrom(commandPath, text, description) {
@@ -175,18 +209,25 @@ function commandFrom(commandPath, text, description) {
   const usage = text.match(/^Usage: \S+ (.*)$/m)?.[1] ?? '';
   const childEntries = sections.get('Available subcommands') ?? sections.get('Commands') ?? [];
   const mayQueryChildren = text.includes(`${commandPath.join(' ')} <subcommand> --help"`);
+  const argDescriptions = new Map(
+    (sections.get('Arguments') ?? []).map(({ head, description: argDescription }) => [
+      head.replace(/^[<[]|[>\]]$/g, '').replace(/\.\.\.$/, ''),
+      argDescription,
+    ])
+  );
 
   const subcommands = childEntries.map(entry => {
     const [name] = entry.head.split(' ');
     const childPath = [...commandPath, name];
-    if (mayQueryChildren) {
-      return commandFrom(childPath, run([...childPath, '--help']), entry.description);
+    const cleanDescription = entry.description.replace(/\s*\(see \S+ --help\)/, '');
+    if (mayQueryChildren || /\(see \S+ --help\)/.test(entry.description)) {
+      return commandFrom(childPath, run([...childPath, '--help']), cleanDescription);
     }
     return {
       name,
       aliases: [],
-      description: summarize(entry.description),
-      options: [],
+      description: summarize(cleanDescription),
+      options: inlineOptionsIn(entry.head),
       args: argumentsFrom(placeholdersIn(entry.head)),
       subcommands: [],
     };
@@ -197,7 +238,7 @@ function commandFrom(commandPath, text, description) {
     aliases: [],
     description: summarize(description),
     options: optionsFrom(sections.get('Flags') ?? []),
-    args: subcommands.length > 0 ? [] : argumentsFrom(placeholdersIn(usage)),
+    args: subcommands.length > 0 ? [] : argumentsFrom(placeholdersIn(usage), argDescriptions),
     subcommands,
   };
 }
