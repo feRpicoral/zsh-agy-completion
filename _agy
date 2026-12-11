@@ -1,6 +1,6 @@
 #compdef agy
 
-# Generated from the help output of Antigravity CLI 1.5.27.
+# Generated from the help output of Antigravity CLI 1.5.28.
 
 _agy_node() {
   subs=() alias_pairs=() opts=() args=()
@@ -14,6 +14,8 @@ _agy_node() {
         'conversations:Manage saved conversations (list, clean, compact)'
         'help:Show help for subcommands'
         'install:Configure environment paths and shell settings'
+        'login:Sign in to your account'
+        'logout:Sign out and clear saved credentials'
         'mcp:Manage MCP servers (add, remove, list, enable, disable)'
         'mic-serve:Serve this machine'\''s microphone to a CLI on another host'
         'models:List available models'
@@ -136,6 +138,18 @@ _agy_node() {
         '(-h --help)'{-h,--help}'[Show help]'
         '--skip-aliases[Bypasses shell profile alias purging]'
         '--skip-path[Bypasses shell profile PATH appending]'
+      )
+      ;;
+    'login')
+      opts=(
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--no-browser[Print the sign-in URL and paste the authorization code instead of opening a browser]'
+        '--status[Check current authentication status and exit (0 if signed in, 1 otherwise)]'
+      )
+      ;;
+    'logout')
+      opts=(
+        '(-h --help)'{-h,--help}'[Show help]'
       )
       ;;
     'mcp')
