@@ -1,6 +1,6 @@
 #compdef agy
 
-# Generated from the help output of Antigravity CLI 1.5.28.
+# Generated from the help output of Antigravity CLI 1.5.29.
 
 _agy_node() {
   subs=() alias_pairs=() opts=() args=()
