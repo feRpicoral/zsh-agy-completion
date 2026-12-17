@@ -1,6 +1,6 @@
 #compdef agy
 
-# Generated from the help output of Antigravity CLI 1.5.32.
+# Generated from the help output of Antigravity CLI 1.6.0.
 
 _agy_node() {
   subs=() alias_pairs=() opts=() args=()
@@ -10,6 +10,7 @@ _agy_node() {
         'acp:Start the Agent Client Protocol (ACP) stdio server'
         'agent:List available agents'
         'agents:List available agents'
+        'agentview:Open the CLI on the Agent View: every conversation, what waits on you'
         'changelog:Show changelog and release notes'
         'conversations:Manage saved conversations (list, clean, compact)'
         'help:Show help for subcommands'
@@ -22,6 +23,7 @@ _agy_node() {
         'plugin:Manage plugins (install, uninstall, list, enable, disable)'
         'plugins:Manage plugins (install, uninstall, list, enable, disable)'
         'remote-control:Connect this machine to web/mobile Remote Control (start, status, stop)'
+        'server:Manage the shared local CLI server (start, status, stop, restart, run)'
         'update:Update CLI'
         'usage:Show account quota usage'
       )
@@ -42,6 +44,7 @@ _agy_node() {
         '--mode=[Set the agent execution mode for this session (accept-edits, auto, plan)]:mode:(accept-edits auto plan)'
         '--model=[Model for the current CLI session]:model: '
         '--new-project[Create a new project for this session]'
+        '--no-server[Run with an embedded language server instead of attaching to or starting a shared server]'
         '--output-format=[Output format for print mode (text, json, stream-json) (default text)]:output-format:(text json stream-json)'
         '(-p --print)'{-p=,--print=}'[Run a single prompt non-interactively and print the response]:print: '
         '--print-timeout=[Optional time limit for print mode; 0 waits until the turn completes (default 0s)]:print-timeout: '
@@ -52,6 +55,7 @@ _agy_node() {
         '--remote-control[Create a remote connection for the CLI session on start up]'
         '--resume=[Alias for --conversation]:resume: '
         '--sandbox[Run in a sandbox with terminal restrictions enabled]'
+        '--server[Attach to a running shared CLI server (fail if none is running)]'
         '--settings=[Settings for this session only, never saved: a JSON object of settings.json keys, inline or as a file path]:settings:_files'
         '(-h --help)'{-h,--help}'[Show help]'
         '--version[Show the CLI version]'
@@ -92,6 +96,14 @@ _agy_node() {
       opts=(
         '(-h --help)'{-h,--help}'[Show help]'
       )
+      ;;
+    'agentview')
+      opts=(
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--needs-you[Show only the conversations that wait on you]'
+        '--remote-agent[Run this session'\''s conversations using remote agents]'
+      )
+      args=('::search: ')
       ;;
     'changelog')
       opts=(
@@ -257,6 +269,7 @@ _agy_node() {
         'start:Register and start the remote-control daemon'
         'status:Show the daemon'\''s status'
         'stop:Stop the daemon and unregister it'
+        'pair:Generate a one-time pairing code and link (Business)'
       )
       args=(': :->command')
       ;;
@@ -276,6 +289,15 @@ _agy_node() {
       opts=(
         '(-h --help)'{-h,--help}'[Show help]'
       )
+      ;;
+    'remote-control pair')
+      opts=(
+        '(-h --help)'{-h,--help}'[Show help]'
+        '--no-qr[Omit the QR code and print only the pairing code and link]'
+      )
+      ;;
+    'server')
+      args=('::global flags: ' '::start|status|stop|restart|run: ')
       ;;
     'usage')
       opts=(
