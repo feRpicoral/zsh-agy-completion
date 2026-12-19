@@ -1,6 +1,6 @@
 #compdef agy
 
-# Generated from the help output of Antigravity CLI 1.6.0.
+# Generated from the help output of Antigravity CLI 1.6.1.
 
 _agy_node() {
   subs=() alias_pairs=() opts=() args=()
@@ -270,6 +270,7 @@ _agy_node() {
         'status:Show the daemon'\''s status'
         'stop:Stop the daemon and unregister it'
         'pair:Generate a one-time pairing code and link (Business)'
+        'unpair:Unpair a connected device by its number in status (Business)'
       )
       args=(': :->command')
       ;;
@@ -295,6 +296,12 @@ _agy_node() {
         '(-h --help)'{-h,--help}'[Show help]'
         '--no-qr[Omit the QR code and print only the pairing code and link]'
       )
+      ;;
+    'remote-control unpair')
+      opts=(
+        '(-h --help)'{-h,--help}'[Show help]'
+      )
+      args=(':number: ')
       ;;
     'server')
       args=('::global flags: ' '::start|status|stop|restart|run: ')
