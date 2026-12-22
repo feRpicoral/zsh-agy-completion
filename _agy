@@ -1,6 +1,6 @@
 #compdef agy
 
-# Generated from the help output of Antigravity CLI 1.6.1.
+# Generated from the help output of Antigravity CLI 1.6.2.
 
 _agy_node() {
   subs=() alias_pairs=() opts=() args=()
@@ -228,7 +228,6 @@ _agy_node() {
         'enable:Enable a plugin'
         'disable:Disable a plugin'
         'validate:Check a plugin'\''s manifest and files: a directory, a .zip, a URL, or the plugins of a marketplace.json'
-        'link:Generate link to a marketplace'
         'help:Show this help'
       )
       args=(': :->command')
@@ -245,13 +244,13 @@ _agy_node() {
       args=(':target: ')
       ;;
     'plugin uninstall')
-      args=(':name: ')
+      args=(':name: ' '::@<marketplace>: ')
       ;;
     'plugin enable')
-      args=(':name: ')
+      args=(':name: ' '::@<marketplace>: ')
       ;;
     'plugin disable')
-      args=(':name: ')
+      args=(':name: ' '::@<marketplace>: ')
       ;;
     'plugin validate')
       opts=(
@@ -260,9 +259,6 @@ _agy_node() {
         '(-h --help)'{-h,--help}'[Show this help]'
       )
       args=('::target:_files')
-      ;;
-    'plugin link')
-      args=(':mp: ' ':target: ')
       ;;
     'remote-control')
       subs=(
