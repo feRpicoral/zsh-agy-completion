@@ -1,6 +1,6 @@
 #compdef agy
 
-# Generated from the help output of Antigravity CLI 1.6.6.
+# Generated from the help output of Antigravity CLI 1.6.7.
 
 _agy_node() {
   subs=() alias_pairs=() opts=() args=()
@@ -127,11 +127,13 @@ _agy_node() {
       ;;
     'conversations clean')
       opts=(
+        '--agent[Match root conversations (and their subagents) with the given agent name (comma-separated or repeatable;]'
         '--dry-run[Preview matched conversations without modifying disk]'
         '(-h --help)'{-h,--help}'[Show help]'
+        '--hidden[Match only root conversations hidden from the conversation list (and their subagents, e.g. workflow workers)]'
         '--keep-recent=[Always keep the N most recently modified conversations (default 0)]:keep-recent: '
         '--min-size[Match conversations at least this size (e.g. 50MB, 1GB)]'
-        '--older-than[Match conversations older than duration (e.g. 30d, 2w, 24h)]'
+        '--older-than[Match conversations unmodified for at least duration (e.g. 30d, 2w, 24h; filter-based clean defaults to 10m)]'
         '(-y --yes)'{-y,--yes}'[Skip confirmation prompt]'
       )
       args=('*:id: ')
